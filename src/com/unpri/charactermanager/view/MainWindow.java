@@ -2,240 +2,87 @@ package com.unpri.charactermanager.view;
 
 import com.unpri.charactermanager.model.Character;
 import com.unpri.charactermanager.model.CharacterManager;
-import com.unpri.charactermanager.model.CharacterType;
 
-import javax.swing.BorderFactory;
-import javax.swing.Box;
-import javax.swing.BoxLayout;
-import javax.swing.JFrame;
-import javax.swing.JLabel;
-import javax.swing.JPanel;
-import javax.swing.JScrollPane;
-import javax.swing.SwingConstants;
-import java.awt.BorderLayout;
-import java.awt.Component;
-import java.awt.Dimension;
-import java.awt.GridLayout;
+import javax.swing.*;
+import javax.swing.border.EmptyBorder;
+import java.awt.*;
 import java.util.List;
+import java.util.Locale;
 
 public class MainWindow extends JFrame {
 
     private final CharacterManager manager;
-    private JPanel cardsGridPanel;
-    private JPanel statsContainer;
-    private JLabel statusLeftLabel;
+    private final JPanel listPanel = new JPanel();
+    private final JLabel averageLabel = new JLabel();
 
     public MainWindow(CharacterManager manager) {
         this.manager = manager;
         initComponents();
+        refreshView();
     }
 
     private void initComponents() {
-        setTitle("Character Manager v0.6");
+        setTitle("Character Manager - Sprint #3 (Mini-Challenge)");
+        setSize(540, 320);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setLocationRelativeTo(null);
 
-        JPanel rootPanel = new JPanel(new BorderLayout(10, 10));
-        rootPanel.setBackground(AppTheme.BG_MAIN);
-        rootPanel.setBorder(AppTheme.CARD_BORDER);
+        JPanel rootPanel = new JPanel(new BorderLayout(0, 10));
+        rootPanel.setBackground(Color.WHITE);
+        rootPanel.setBorder(new EmptyBorder(18, 28, 18, 28));
 
-        // NORTH: Header + Statistik + CharacterFormPanel
-        JPanel northContainer = new JPanel(new BorderLayout(8, 8));
-        northContainer.setBackground(AppTheme.BG_MAIN);
+        // Header
+        JLabel titleLabel = new JLabel("=== Daftar Karakter Game ===", SwingConstants.CENTER);
+        titleLabel.setFont(new Font("SansSerif", Font.BOLD, 16));
+        rootPanel.add(titleLabel, BorderLayout.NORTH);
 
-        JPanel headerPanel = new JPanel(new BorderLayout());
-        headerPanel.setBackground(AppTheme.BG_MAIN);
-        headerPanel.setBorder(AppTheme.CARD_BORDER);
+        // Daftar karakter dinamis (hasil loop)
+        listPanel.setLayout(new BoxLayout(listPanel, BoxLayout.Y_AXIS));
+        listPanel.setBackground(Color.WHITE);
+        listPanel.setBorder(new EmptyBorder(14, 70, 14, 20));
 
-        JLabel titleLabel = new JLabel("CHARACTER MANAGER — ROSTER", SwingConstants.LEFT);
-        titleLabel.setFont(AppTheme.FONT_TITLE);
-        titleLabel.setForeground(AppTheme.GOLD);
-        headerPanel.add(titleLabel, BorderLayout.CENTER);
+        JPanel centerWrapper = new JPanel(new BorderLayout());
+        centerWrapper.setBackground(Color.WHITE);
+        centerWrapper.add(listPanel, BorderLayout.CENTER);
 
-        statsContainer = new JPanel(new BorderLayout());
-        statsContainer.setBackground(AppTheme.BG_MAIN);
-        statsContainer.add(buildStatsPanel(), BorderLayout.CENTER);
+        JSeparator separator = new JSeparator();
+        separator.setForeground(new Color(90, 115, 195));
+        centerWrapper.add(separator, BorderLayout.SOUTH);
 
-        CharacterFormPanel formPanel = new CharacterFormPanel(manager, this::refreshList);
+        rootPanel.add(centerWrapper, BorderLayout.CENTER);
 
-        JPanel topStack = new JPanel(new BorderLayout(8, 8));
-        topStack.setBackground(AppTheme.BG_MAIN);
-        topStack.add(headerPanel, BorderLayout.NORTH);
-        topStack.add(statsContainer, BorderLayout.CENTER);
-
-        northContainer.add(topStack, BorderLayout.NORTH);
-        northContainer.add(formPanel, BorderLayout.SOUTH);
-        rootPanel.add(northContainer, BorderLayout.NORTH);
-
-        // CENTER: Daftar Kartu Karakter di dalam JScrollPane
-        cardsGridPanel = new JPanel(new GridLayout(0, 2, 10, 10));
-        cardsGridPanel.setBackground(AppTheme.BG_MAIN);
-        populateCards();
-
-        JPanel listWrapperPanel = new JPanel(new BorderLayout());
-        listWrapperPanel.setBackground(AppTheme.BG_MAIN);
-        listWrapperPanel.setBorder(AppTheme.CARD_BORDER);
-        listWrapperPanel.add(cardsGridPanel, BorderLayout.NORTH);
-
-        JScrollPane scrollPane = new JScrollPane(listWrapperPanel);
-        scrollPane.setPreferredSize(new Dimension(560, 360));
-        scrollPane.getViewport().setBackground(AppTheme.BG_MAIN);
-        scrollPane.setBorder(BorderFactory.createLineBorder(AppTheme.TEXT_MAIN, 1));
-        scrollPane.getVerticalScrollBar().setUnitIncrement(16);
-
-        rootPanel.add(scrollPane, BorderLayout.CENTER);
-
-        // EAST: Legenda Role
-        JPanel legendPanel = new JPanel();
-        legendPanel.setLayout(new BoxLayout(legendPanel, BoxLayout.Y_AXIS));
-        legendPanel.setBackground(AppTheme.BG_MAIN);
-        legendPanel.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(AppTheme.GOLD, 1),
-                AppTheme.CARD_BORDER
-        ));
-
-        JLabel legendTitle = new JLabel("LEGENDA ROLE", SwingConstants.CENTER);
-        legendTitle.setFont(AppTheme.FONT_BODY);
-        legendTitle.setForeground(AppTheme.GOLD);
-        legendTitle.setAlignmentX(Component.CENTER_ALIGNMENT);
-        legendPanel.add(legendTitle);
-        legendPanel.add(Box.createVerticalStrut(10));
-
-        for (CharacterType type : CharacterType.values()) {
-            JPanel itemRow = new JPanel(new BorderLayout(8, 0));
-            itemRow.setBackground(AppTheme.BG_MAIN);
-            itemRow.setBorder(AppTheme.borderFor(type));
-            itemRow.setMinimumSize(new Dimension(260, 82));
-            itemRow.setPreferredSize(new Dimension(270, 85));
-            itemRow.setMaximumSize(new Dimension(280, 90));
-
-            JPanel colorBadge = new JPanel();
-            colorBadge.setBackground(AppTheme.colorFor(type));
-            colorBadge.setPreferredSize(new Dimension(14, 14));
-
-            JLabel roleLabel = new JLabel("<html><b>" + type.name() + "</b><br/>"
-                    + AppTheme.describe(type) + "</html>");
-            roleLabel.setFont(AppTheme.FONT_MONO);
-            roleLabel.setForeground(AppTheme.TEXT_MAIN);
-
-            itemRow.add(colorBadge, BorderLayout.WEST);
-            itemRow.add(roleLabel, BorderLayout.CENTER);
-
-            legendPanel.add(itemRow);
-            legendPanel.add(Box.createVerticalStrut(8));
-        }
-
-        legendPanel.add(Box.createVerticalGlue());
-        rootPanel.add(legendPanel, BorderLayout.EAST);
-
-        // SOUTH: Bar Status v0.6
-        JPanel statusBarPanel = new JPanel(new BorderLayout());
-        statusBarPanel.setBackground(AppTheme.BG_MAIN);
-        statusBarPanel.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createMatteBorder(1, 0, 0, 0, AppTheme.TEXT_MAIN),
-                AppTheme.CARD_BORDER
-        ));
-
-        statusLeftLabel = new JLabel("Total Karakter: " + manager.getAllCharacters().size() + " | Form Input Aktif");
-        statusLeftLabel.setFont(AppTheme.FONT_MONO);
-        statusLeftLabel.setForeground(AppTheme.TEXT_MAIN);
-
-        JLabel statusRightLabel = new JLabel("v0.6");
-        statusRightLabel.setFont(AppTheme.FONT_MONO);
-        statusRightLabel.setForeground(AppTheme.GOLD);
-
-        statusBarPanel.add(statusLeftLabel, BorderLayout.WEST);
-        statusBarPanel.add(statusRightLabel, BorderLayout.EAST);
-
-        rootPanel.add(statusBarPanel, BorderLayout.SOUTH);
+        // Footer statistik
+        averageLabel.setHorizontalAlignment(SwingConstants.CENTER);
+        averageLabel.setFont(new Font("SansSerif", Font.BOLD, 14));
+        averageLabel.setBorder(new EmptyBorder(8, 0, 4, 0));
+        rootPanel.add(averageLabel, BorderLayout.SOUTH);
 
         setContentPane(rootPanel);
-        pack();
-        setLocationRelativeTo(null);
     }
 
-    private void populateCards() {
-        cardsGridPanel.removeAll();
-        for (Character character : manager.getAllCharacters()) {
-            cardsGridPanel.add(createCharacterCard(character));
-        }
-    }
+    public void refreshView() {
+        listPanel.removeAll();
 
-    public void refreshList() {
-        populateCards();
-        cardsGridPanel.revalidate();
-        cardsGridPanel.repaint();
-
-        statsContainer.removeAll();
-        statsContainer.add(buildStatsPanel(), BorderLayout.CENTER);
-        statsContainer.revalidate();
-        statsContainer.repaint();
-
-        statusLeftLabel.setText("Total Karakter: " + manager.getAllCharacters().size() + " | Form Input Aktif");
-    }
-
-    private JPanel buildStatsPanel() {
-        List<Character> list = manager.getAllCharacters();
-        int total = list.size();
-        int highLevelCount = 0;
-        int totalHp = 0;
-        int totalAtk = 0;
-
-        for (Character c : list) {
-            if (c.getLevel() >= AppTheme.HIGH_LEVEL_THRESHOLD) {
-                highLevelCount++;
-            }
-            totalHp += c.getHitPoints();
-            totalAtk += c.getAttackPower();
+        List<Character> characters = manager.getAllCharacters();
+        for (Character c : characters) {
+            String line = String.format(
+                "• %s (%s) - Lv. %d (HP: %d)",
+                c.getName(),
+                c.getType(),
+                c.getLevel(),
+                c.getHitPoints()
+            );
+            JLabel rowLabel = new JLabel(line);
+            rowLabel.setFont(new Font("SansSerif", Font.PLAIN, 14));
+            rowLabel.setBorder(new EmptyBorder(2, 0, 2, 0));
+            listPanel.add(rowLabel);
         }
 
-        JPanel statsGrid = new JPanel(new GridLayout(2, 2, 8, 8));
-        statsGrid.setBackground(AppTheme.BG_MAIN);
-        statsGrid.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(AppTheme.TEXT_MAIN, 1),
-                AppTheme.CARD_BORDER
-        ));
+        double avg = manager.getAverageLevel();
+        String formattedAvg = String.format(Locale.forLanguageTag("id-ID"), "%.2f", avg);
+        averageLabel.setText("Rata-rata Level Karakter: " + formattedAvg);
 
-        statsGrid.add(createStatLabel("Total Karakter: " + total));
-        statsGrid.add(createStatLabel("Level >= " + AppTheme.HIGH_LEVEL_THRESHOLD + ": " + highLevelCount));
-        statsGrid.add(createStatLabel("Total HP: " + totalHp));
-        statsGrid.add(createStatLabel("Total ATK: " + totalAtk));
-
-        return statsGrid;
-    }
-
-    private JLabel createStatLabel(String text) {
-        JLabel label = new JLabel(text);
-        label.setFont(AppTheme.FONT_MONO);
-        label.setForeground(AppTheme.TEXT_LIGHT);
-        return label;
-    }
-
-    private JPanel createCharacterCard(Character c) {
-        JPanel card = new JPanel(new BorderLayout(4, 4));
-        card.setBackground(AppTheme.BG_MAIN);
-        card.setBorder(AppTheme.borderFor(c.getType()));
-
-        String badge = (c.getLevel() >= AppTheme.HIGH_LEVEL_THRESHOLD) ? " ★" : "";
-        JLabel nameLabel = new JLabel("#" + c.getId() + " " + c.getName() + badge);
-        nameLabel.setFont(AppTheme.FONT_BODY);
-        nameLabel.setForeground(c.getLevel() >= AppTheme.HIGH_LEVEL_THRESHOLD
-                ? AppTheme.GOLD
-                : AppTheme.TEXT_LIGHT);
-
-        JLabel roleLabel = new JLabel(c.getType().name() + " · Lv." + c.getLevel());
-        roleLabel.setFont(AppTheme.FONT_MONO);
-        roleLabel.setForeground(AppTheme.colorFor(c.getType()));
-
-        JLabel statsLabel = new JLabel(
-                "HP: " + c.getHitPoints() + " | ATK: " + c.getAttackPower() + " | Mana: " + c.getMana()
-        );
-        statsLabel.setFont(AppTheme.FONT_MONO);
-        statsLabel.setForeground(AppTheme.TEXT_MAIN);
-
-        card.add(nameLabel, BorderLayout.NORTH);
-        card.add(roleLabel, BorderLayout.CENTER);
-        card.add(statsLabel, BorderLayout.SOUTH);
-
-        return card;
+        listPanel.revalidate();
+        listPanel.repaint();
     }
 }
