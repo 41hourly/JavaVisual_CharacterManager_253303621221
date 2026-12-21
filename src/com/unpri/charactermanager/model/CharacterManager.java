@@ -4,15 +4,31 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+/**
+ * Mengelola koleksi objek {@link Character} beserta operasi pencarian,
+ * pembaruan atribut, penghapusan, dan statistik dasar.
+ */
 public class CharacterManager {
     public static final int MAX_ROSTER_SIZE = 20;
     private final List<Character> characters = new ArrayList<>();
+    private int nextId = 1;
 
-    public boolean isNameTaken(String name) {
-        if (name == null) {
-            return false;
+    // 1. Menambah karakter baru
+    public Character addCharacter(Character character) {
+        if (character == null) {
+            throw new IllegalArgumentException("Karakter tidak boleh null.");
         }
-        String target = name.trim();
+        if (character.getId() == 0) {
+            character.setId(nextId++);
+        } else if (character.getId() >= nextId) {
+            nextId = character.getId() + 1;
+        }
+        characters.add(character);
+        return character;
+    }
+
+    // 2. Mencari karakter berdasarkan ID
+    public Character findById(int id) {
         for (Character c : characters) {
             if (c.getName().equalsIgnoreCase(target)) {
                 return true;
@@ -21,24 +37,61 @@ public class CharacterManager {
         return false;
     }
 
-    public void addCharacter(Character character) {
-        if (character == null) {
-            throw new IllegalArgumentException("Objek karakter tidak boleh null.");
+    // 3. Mencari karakter berdasarkan nama (tidak sensitif huruf besar/kecil)
+    public List<Character> findByName(String name) {
+        List<Character> results = new ArrayList<>();
+        if (name == null || name.isBlank()) {
+            return results;
         }
-        if (characters.size() >= MAX_ROSTER_SIZE) {
-            throw new IllegalArgumentException("Roster penuh! Maksimal " + MAX_ROSTER_SIZE + " karakter.");
+        for (Character c : characters) {
+            if (c.getName() != null && c.getName().equalsIgnoreCase(name.trim())) {
+                results.add(c);
+            }
         }
-        if (isNameTaken(character.getName())) {
-            throw new IllegalArgumentException("Nama '" + character.getName() + "' sudah digunakan.");
+        return results;
+    }
+
+    // 4. Mengambil seluruh daftar karakter
+    public List<Character> getAllCharacters() {
+        return new ArrayList<>(characters);
+    }
+
+    // 5. Mengubah level karakter berdasarkan ID
+    public boolean setCharacterLevel(int id, int newLevel) {
+        Character target = findById(id);
+        if (target == null) {
+            return false;
+        }
+        target.setLevel(newLevel);
+        return true;
+    }
+
+    // 6. Mengubah mana karakter berdasarkan ID
+    public boolean setCharacterMana(int id, int newMana) {
+        Character target = findById(id);
+        if (target == null) {
+            return false;
         }
         characters.add(character);
     }
 
-    public int getNextId() {
-        return characters.size() + 1;
+    // 7. Menghapus karakter berdasarkan ID
+    public boolean removeCharacter(int id) {
+        Character target = findById(id);
+        if (target == null) {
+            return false;
+        }
+        return characters.remove(target);
     }
 
-    public List<Character> getAllCharacters() {
-        return Collections.unmodifiableList(characters);
+    // 8. Menampilkan semua karakter ke konsol
+    public void printAllCharacters() {
+        if (characters.isEmpty()) {
+            System.out.println("Belum ada karakter yang terdaftar.");
+            return;
+        }
+        for (Character c : characters) {
+            System.out.println(c);
+        }
     }
 }
