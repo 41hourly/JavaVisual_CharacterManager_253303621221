@@ -1,19 +1,22 @@
 package com.unpri.charactermanager.view;
 
-import java.awt.Color;
-import java.awt.Font;
+import com.unpri.charactermanager.model.CharacterType;
+
 import javax.swing.BorderFactory;
 import javax.swing.border.Border;
-import com.unpri.charactermanager.model.CharacterType;
+import java.awt.Color;
+import java.awt.Font;
 
 public final class AppTheme {
 
     public static final int HIGH_LEVEL_THRESHOLD = 5;
 
-    public static final Color BG_MAIN    = Color.decode("#13131f");
-    public static final Color TEXT_MAIN  = Color.decode("#dfe6e9");
-    public static final Color TEXT_LIGHT = Color.WHITE;
-    public static final Color GOLD       = Color.decode("#fdcb6e");
+    public static final Color BG_MAIN      = Color.decode("#13131f");
+    public static final Color TEXT_MAIN    = Color.decode("#dfe6e9");
+    public static final Color TEXT_LIGHT   = Color.WHITE;
+    public static final Color GOLD         = Color.decode("#fdcb6e");
+    public static final Color SUCCESS_GREEN = Color.decode("#00b894");
+    public static final Color ERROR_RED    = Color.decode("#d63031");
 
     public static final Color ERROR_RED     = new Color(235, 87, 87);
     public static final Color SUCCESS_GREEN = new Color(72, 199, 142);
@@ -24,6 +27,15 @@ public final class AppTheme {
 
     public static final Border CARD_BORDER =
             BorderFactory.createEmptyBorder(8, 12, 8, 12);
+
+    public static final Border INPUT_BORDER_DEFAULT = BorderFactory.createCompoundBorder(
+            BorderFactory.createLineBorder(Color.decode("#636e72"), 1),
+            BorderFactory.createEmptyBorder(4, 6, 4, 6)
+    );
+    public static final Border INPUT_BORDER_ERROR = BorderFactory.createCompoundBorder(
+            BorderFactory.createLineBorder(ERROR_RED, 2),
+            BorderFactory.createEmptyBorder(4, 6, 4, 6)
+    );
 
     public static final Border BORDER_WARRIOR = BorderFactory.createCompoundBorder(
             BorderFactory.createLineBorder(Color.decode("#ff7675"), 2), CARD_BORDER);
