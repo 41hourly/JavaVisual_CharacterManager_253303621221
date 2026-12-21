@@ -80,7 +80,24 @@ public class CharacterManager {
         return characters.remove(target);
     }
 
-    // 8. Menampilkan semua karakter ke konsol
+    // 8. Jumlah total karakter
+    public int getTotalCharacters() {
+        return characters.size();
+    }
+
+    // 9. Rata-rata level seluruh karakter di manager
+    public double getAverageLevel() {
+        if (characters.isEmpty()) {
+            return 0.0;
+        }
+        int totalLevel = 0;
+        for (Character c : characters) {
+            totalLevel += c.getLevel();
+        }
+        return (double) totalLevel / characters.size();
+    }
+
+    // 10. Menampilkan semua karakter ke konsol
     public void printAllCharacters() {
         if (characters.isEmpty()) {
             System.out.println("Belum ada karakter yang terdaftar.");

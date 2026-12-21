@@ -2,195 +2,87 @@ package com.unpri.charactermanager.view;
 
 import com.unpri.charactermanager.model.Character;
 import com.unpri.charactermanager.model.CharacterManager;
-import com.unpri.charactermanager.model.CharacterType;
 
 import javax.swing.*;
-import javax.swing.table.DefaultTableModel;
+import javax.swing.border.EmptyBorder;
 import java.awt.*;
 import java.util.List;
+import java.util.Locale;
 
 public class MainWindow extends JFrame {
 
     private final CharacterManager manager;
-    private final DefaultTableModel tableModel;
-    private final JTable characterTable;
-
-    private final JTextField nameField = new JTextField(12);
-    private final JComboBox<CharacterType> typeComboBox = new JComboBox<>(CharacterType.values());
-    private final JTextField levelField = new JTextField("1", 5);
-    private final JTextField manaField = new JTextField("50", 5);
-    private final JTextField searchField = new JTextField(12);
+    private final JPanel listPanel = new JPanel();
+    private final JLabel averageLabel = new JLabel();
 
     public MainWindow(CharacterManager manager) {
         this.manager = manager;
-
-        String[] columns = {"ID", "Name", "Type", "Level", "HP", "ATK", "Mana", "Alive"};
-        this.tableModel = new DefaultTableModel(columns, 0) {
-            @Override
-            public boolean isCellEditable(int row, int column) {
-                return false;
-            }
-        };
-        this.characterTable = new JTable(tableModel);
-
         initComponents();
-        refreshTable(manager.getAllCharacters());
+        refreshView();
     }
 
     private void initComponents() {
-        setTitle("Character Manager");
-        setSize(850, 520);
+        setTitle("Character Manager - Sprint #3 (Mini-Challenge)");
+        setSize(540, 320);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
-        setLayout(new BorderLayout(10, 10));
 
-        // Panel Atas: Cari Karakter
-        JPanel topPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        JButton searchNameButton = new JButton("Cari Nama");
-        JButton showAllButton = new JButton("Tampilkan Semua");
-        topPanel.add(new JLabel("Cari Nama:"));
-        topPanel.add(searchField);
-        topPanel.add(searchNameButton);
-        topPanel.add(showAllButton);
-        add(topPanel, BorderLayout.NORTH);
+        JPanel rootPanel = new JPanel(new BorderLayout(0, 10));
+        rootPanel.setBackground(Color.WHITE);
+        rootPanel.setBorder(new EmptyBorder(18, 28, 18, 28));
 
-        // Panel Tengah: Tabel Karakter
-        add(new JScrollPane(characterTable), BorderLayout.CENTER);
+        // Header
+        JLabel titleLabel = new JLabel("=== Daftar Karakter Game ===", SwingConstants.CENTER);
+        titleLabel.setFont(new Font("SansSerif", Font.BOLD, 16));
+        rootPanel.add(titleLabel, BorderLayout.NORTH);
 
-        // Panel Bawah: Form Tambah & Aksi Update / Hapus
-        JPanel bottomPanel = new JPanel(new GridLayout(2, 1, 5, 5));
+        // Daftar karakter dinamis (hasil loop)
+        listPanel.setLayout(new BoxLayout(listPanel, BoxLayout.Y_AXIS));
+        listPanel.setBackground(Color.WHITE);
+        listPanel.setBorder(new EmptyBorder(14, 70, 14, 20));
 
-        JPanel formPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        JButton addButton = new JButton("Tambah Karakter");
-        formPanel.add(new JLabel("Nama:"));
-        formPanel.add(nameField);
-        formPanel.add(new JLabel("Tipe:"));
-        formPanel.add(typeComboBox);
-        formPanel.add(new JLabel("Level:"));
-        formPanel.add(levelField);
-        formPanel.add(new JLabel("Mana:"));
-        formPanel.add(manaField);
-        formPanel.add(addButton);
+        JPanel centerWrapper = new JPanel(new BorderLayout());
+        centerWrapper.setBackground(Color.WHITE);
+        centerWrapper.add(listPanel, BorderLayout.CENTER);
 
-        JPanel actionPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        JButton updateLevelButton = new JButton("Update Level");
-        JButton updateManaButton = new JButton("Update Mana");
-        JButton deleteButton = new JButton("Hapus Karakter");
-        actionPanel.add(updateLevelButton);
-        actionPanel.add(updateManaButton);
-        actionPanel.add(deleteButton);
+        JSeparator separator = new JSeparator();
+        separator.setForeground(new Color(90, 115, 195));
+        centerWrapper.add(separator, BorderLayout.SOUTH);
 
-        bottomPanel.add(formPanel);
-        bottomPanel.add(actionPanel);
-        add(bottomPanel, BorderLayout.SOUTH);
+        rootPanel.add(centerWrapper, BorderLayout.CENTER);
 
-        // Event Listeners
-        addButton.addActionListener(e -> handleAddCharacter());
-        updateLevelButton.addActionListener(e -> handleUpdateLevel());
-        updateManaButton.addActionListener(e -> handleUpdateMana());
-        deleteButton.addActionListener(e -> handleDeleteCharacter());
-        searchNameButton.addActionListener(e -> refreshTable(manager.findByName(searchField.getText())));
-        showAllButton.addActionListener(e -> {
-            searchField.setText("");
-            refreshTable(manager.getAllCharacters());
-        });
+        // Footer statistik
+        averageLabel.setHorizontalAlignment(SwingConstants.CENTER);
+        averageLabel.setFont(new Font("SansSerif", Font.BOLD, 14));
+        averageLabel.setBorder(new EmptyBorder(8, 0, 4, 0));
+        rootPanel.add(averageLabel, BorderLayout.SOUTH);
+
+        setContentPane(rootPanel);
     }
 
-    private void handleAddCharacter() {
-        try {
-            String name = nameField.getText().trim();
-            if (name.isEmpty()) {
-                JOptionPane.showMessageDialog(this, "Nama karakter tidak boleh kosong.");
-                return;
-            }
-            CharacterType type = (CharacterType) typeComboBox.getSelectedItem();
-            int level = Integer.parseInt(levelField.getText().trim());
-            int mana = Integer.parseInt(manaField.getText().trim());
+    public void refreshView() {
+        listPanel.removeAll();
 
-            Character character = new Character(name, type, level);
-            character.setMana(mana);
-            manager.addCharacter(character);
-
-            nameField.setText("");
-            levelField.setText("1");
-            manaField.setText("50");
-            refreshTable(manager.getAllCharacters());
-        } catch (NumberFormatException ex) {
-            JOptionPane.showMessageDialog(this, "Level dan Mana harus berupa angka bulat.");
-        } catch (IllegalArgumentException ex) {
-            JOptionPane.showMessageDialog(this, ex.getMessage());
-        }
-    }
-
-    private Integer getSelectedCharacterId() {
-        int selectedRow = characterTable.getSelectedRow();
-        if (selectedRow == -1) {
-            JOptionPane.showMessageDialog(this, "Pilih salah satu karakter pada tabel terlebih dahulu.");
-            return null;
-        }
-        return (Integer) tableModel.getValueAt(selectedRow, 0);
-    }
-
-    private void handleUpdateLevel() {
-        Integer id = getSelectedCharacterId();
-        if (id == null) return;
-
-        String input = JOptionPane.showInputDialog(this, "Masukkan level baru (minimal 1):");
-        if (input == null) return;
-
-        try {
-            int newLevel = Integer.parseInt(input.trim());
-            if (manager.setCharacterLevel(id, newLevel)) {
-                refreshTable(manager.getAllCharacters());
-            }
-        } catch (NumberFormatException ex) {
-            JOptionPane.showMessageDialog(this, "Level harus berupa angka bulat.");
-        } catch (IllegalArgumentException ex) {
-            JOptionPane.showMessageDialog(this, ex.getMessage());
-        }
-    }
-
-    private void handleUpdateMana() {
-        Integer id = getSelectedCharacterId();
-        if (id == null) return;
-
-        String input = JOptionPane.showInputDialog(this, "Masukkan mana baru (>= 0):");
-        if (input == null) return;
-
-        try {
-            int newMana = Integer.parseInt(input.trim());
-            if (manager.setCharacterMana(id, newMana)) {
-                refreshTable(manager.getAllCharacters());
-            }
-        } catch (NumberFormatException ex) {
-            JOptionPane.showMessageDialog(this, "Mana harus berupa angka bulat.");
-        } catch (IllegalArgumentException ex) {
-            JOptionPane.showMessageDialog(this, ex.getMessage());
-        }
-    }
-
-    private void handleDeleteCharacter() {
-        Integer id = getSelectedCharacterId();
-        if (id == null) return;
-
-        if (manager.removeCharacter(id)) {
-            refreshTable(manager.getAllCharacters());
-        }
-    }
-
-    private void refreshTable(List<Character> characters) {
-        tableModel.setRowCount(0);
+        List<Character> characters = manager.getAllCharacters();
         for (Character c : characters) {
-            tableModel.addRow(new Object[]{
-                c.getId(),
+            String line = String.format(
+                "• %s (%s) - Lv. %d (HP: %d)",
                 c.getName(),
                 c.getType(),
                 c.getLevel(),
-                c.getHitPoints(),
-                c.getAttackPower(),
-                c.getMana(),
-                c.isAlive()
-            });
+                c.getHitPoints()
+            );
+            JLabel rowLabel = new JLabel(line);
+            rowLabel.setFont(new Font("SansSerif", Font.PLAIN, 14));
+            rowLabel.setBorder(new EmptyBorder(2, 0, 2, 0));
+            listPanel.add(rowLabel);
         }
+
+        double avg = manager.getAverageLevel();
+        String formattedAvg = String.format(Locale.forLanguageTag("id-ID"), "%.2f", avg);
+        averageLabel.setText("Rata-rata Level Karakter: " + formattedAvg);
+
+        listPanel.revalidate();
+        listPanel.repaint();
     }
 }
