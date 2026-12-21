@@ -81,7 +81,38 @@ public class CharacterManager {
         return characters.remove(target);
     }
 
-    // 8. Menampilkan semua karakter ke konsol
+    public boolean isNameTaken(String name) {
+        if (name == null || name.isBlank()) {
+            return false;
+        }
+        String target = name.trim();
+        for (Character c : characters) {
+            if (c.getName() != null && c.getName().equalsIgnoreCase(target)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public int getNextId() {
+        return nextId;
+    }
+
+    public int getTotalCharacters() {
+        return characters.size();
+    }
+
+    public double getAverageLevel() {
+        if (characters.isEmpty()) {
+            return 0.0;
+        }
+        int totalLevel = 0;
+        for (Character c : characters) {
+            totalLevel += c.getLevel();
+        }
+        return (double) totalLevel / characters.size();
+    }
+
     public void printAllCharacters() {
         if (characters.isEmpty()) {
             System.out.println("Belum ada karakter yang terdaftar.");

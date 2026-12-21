@@ -2,10 +2,20 @@ package com.unpri.charactermanager.view;
 
 import com.unpri.charactermanager.model.Character;
 import com.unpri.charactermanager.model.CharacterManager;
+import com.unpri.charactermanager.model.CharacterType;
 
-import javax.swing.*;
-import javax.swing.border.EmptyBorder;
-import java.awt.*;
+import javax.swing.BorderFactory;
+import javax.swing.Box;
+import javax.swing.BoxLayout;
+import javax.swing.JFrame;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.SwingConstants;
+import java.awt.BorderLayout;
+import java.awt.Component;
+import java.awt.Dimension;
+import java.awt.GridLayout;
 import java.util.List;
 import java.util.Locale;
 
@@ -14,6 +24,12 @@ public class MainWindow extends JFrame {
     private final CharacterManager manager;
     private final JPanel listPanel = new JPanel();
     private final JLabel averageLabel = new JLabel();
+
+    private JPanel rootPanel;
+    private JPanel northContainer;
+    private JPanel statsPanel;
+    private JPanel cardsGridPanel;
+    private JLabel statusLeftLabel;
 
     public MainWindow(CharacterManager manager) {
         this.manager = manager;
@@ -27,8 +43,12 @@ public class MainWindow extends JFrame {
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
 
+        rootPanel = new JPanel(new BorderLayout(10, 10));
+        rootPanel.setBackground(AppTheme.BG_MAIN);
+        rootPanel.setBorder(AppTheme.CARD_BORDER);
+
         // NORTH: Header + Panel Statistik Tambahan (GridLayout 2x2)
-        JPanel northContainer = new JPanel(new BorderLayout(8, 8));
+        northContainer = new JPanel(new BorderLayout(8, 8));
         northContainer.setBackground(AppTheme.BG_MAIN);
 
         JPanel headerPanel = new JPanel(new BorderLayout());
@@ -40,27 +60,22 @@ public class MainWindow extends JFrame {
         titleLabel.setForeground(AppTheme.GOLD);
         headerPanel.add(titleLabel, BorderLayout.CENTER);
 
-        JPanel statsPanel = buildStatsPanel();
+        statsPanel = buildStatsPanel();
 
         northContainer.add(headerPanel, BorderLayout.NORTH);
         northContainer.add(statsPanel, BorderLayout.CENTER);
         rootPanel.add(northContainer, BorderLayout.NORTH);
 
         // CENTER: Daftar Kartu Karakter di dalam JScrollPane
-        JPanel cardsGridPanel = new JPanel(new GridLayout(0, 2, 10, 10));
+        cardsGridPanel = new JPanel(new GridLayout(0, 2, 10, 10));
         cardsGridPanel.setBackground(AppTheme.BG_MAIN);
 
-        List<Character> allCharacters = manager.getAllCharacters();
-        for (Character character : allCharacters) {
-            cardsGridPanel.add(createCharacterCard(character));
-        }
+        listPanel.setLayout(new BorderLayout());
+        listPanel.setBackground(AppTheme.BG_MAIN);
+        listPanel.setBorder(AppTheme.CARD_BORDER);
+        listPanel.add(cardsGridPanel, BorderLayout.NORTH);
 
-        JPanel listWrapperPanel = new JPanel(new BorderLayout());
-        listWrapperPanel.setBackground(AppTheme.BG_MAIN);
-        listWrapperPanel.setBorder(AppTheme.CARD_BORDER);
-        listWrapperPanel.add(cardsGridPanel, BorderLayout.NORTH);
-
-        JScrollPane scrollPane = new JScrollPane(listWrapperPanel);
+        JScrollPane scrollPane = new JScrollPane(listPanel);
         scrollPane.setPreferredSize(new Dimension(560, 400));
         scrollPane.getViewport().setBackground(AppTheme.BG_MAIN);
         scrollPane.setBorder(BorderFactory.createLineBorder(AppTheme.TEXT_MAIN, 1));
@@ -111,7 +126,13 @@ public class MainWindow extends JFrame {
         legendPanel.add(Box.createVerticalGlue());
         rootPanel.add(legendPanel, BorderLayout.EAST);
 
-        // SOUTH: Bar Status (Teks di kiri, "v0.5" di kanan)
+        // SOUTH: Form Tambah Karakter + Bar Status (Teks di kiri, rata-rata di tengah, "v0.5" di kanan)
+        JPanel southContainer = new JPanel(new BorderLayout(6, 6));
+        southContainer.setBackground(AppTheme.BG_MAIN);
+
+        CharacterFormPanel formPanel = new CharacterFormPanel(manager, this::refreshView);
+        southContainer.add(formPanel, BorderLayout.NORTH);
+
         JPanel statusBarPanel = new JPanel(new BorderLayout());
         statusBarPanel.setBackground(AppTheme.BG_MAIN);
         statusBarPanel.setBorder(BorderFactory.createCompoundBorder(
@@ -119,22 +140,46 @@ public class MainWindow extends JFrame {
                 AppTheme.CARD_BORDER
         ));
 
-        JLabel statusLeftLabel = new JLabel("Total Karakter: " + allCharacters.size() + " | Layout Responsif Aktif");
+        statusLeftLabel = new JLabel();
         statusLeftLabel.setFont(AppTheme.FONT_MONO);
         statusLeftLabel.setForeground(AppTheme.TEXT_MAIN);
+
+        averageLabel.setFont(AppTheme.FONT_MONO);
+        averageLabel.setForeground(AppTheme.TEXT_MAIN);
 
         JLabel statusRightLabel = new JLabel("v0.5");
         statusRightLabel.setFont(AppTheme.FONT_MONO);
         statusRightLabel.setForeground(AppTheme.GOLD);
 
         statusBarPanel.add(statusLeftLabel, BorderLayout.WEST);
+        statusBarPanel.add(averageLabel, BorderLayout.CENTER);
         statusBarPanel.add(statusRightLabel, BorderLayout.EAST);
 
-        rootPanel.add(statusBarPanel, BorderLayout.SOUTH);
+        southContainer.add(statusBarPanel, BorderLayout.SOUTH);
+        rootPanel.add(southContainer, BorderLayout.SOUTH);
 
         setContentPane(rootPanel);
         pack();
         setLocationRelativeTo(null);
+    }
+
+    public void refreshView() {
+        List<Character> allCharacters = manager.getAllCharacters();
+
+        cardsGridPanel.removeAll();
+        for (Character character : allCharacters) {
+            cardsGridPanel.add(createCharacterCard(character));
+        }
+
+        northContainer.remove(statsPanel);
+        statsPanel = buildStatsPanel();
+        northContainer.add(statsPanel, BorderLayout.CENTER);
+
+        statusLeftLabel.setText("Total Karakter: " + allCharacters.size() + " | Layout Responsif Aktif");
+        averageLabel.setText(String.format(Locale.US, "  Rata-rata Lv: %.1f", manager.getAverageLevel()));
+
+        rootPanel.revalidate();
+        rootPanel.repaint();
     }
 
     private JPanel buildStatsPanel() {
