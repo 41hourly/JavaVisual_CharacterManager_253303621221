@@ -35,7 +35,6 @@ public class MainWindow extends JFrame {
         rootPanel.setBackground(AppTheme.BG_MAIN);
         rootPanel.setBorder(AppTheme.CARD_BORDER);
 
-        // NORTH: Header + Panel Statistik Tambahan (GridLayout 2x2)
         JPanel northContainer = new JPanel(new BorderLayout(8, 8));
         northContainer.setBackground(AppTheme.BG_MAIN);
 
@@ -43,7 +42,7 @@ public class MainWindow extends JFrame {
         headerPanel.setBackground(AppTheme.BG_MAIN);
         headerPanel.setBorder(AppTheme.CARD_BORDER);
 
-        JLabel titleLabel = new JLabel("CHARACTER MANAGER — ROSTER", SwingConstants.LEFT);
+        JLabel titleLabel = new JLabel("CHARACTER MANAGER - ROSTER", SwingConstants.LEFT);
         titleLabel.setFont(AppTheme.FONT_TITLE);
         titleLabel.setForeground(AppTheme.GOLD);
         headerPanel.add(titleLabel, BorderLayout.CENTER);
@@ -54,7 +53,6 @@ public class MainWindow extends JFrame {
         northContainer.add(statsPanel, BorderLayout.CENTER);
         rootPanel.add(northContainer, BorderLayout.NORTH);
 
-        // CENTER: Daftar Kartu Karakter di dalam JScrollPane
         JPanel cardsGridPanel = new JPanel(new GridLayout(0, 2, 10, 10));
         cardsGridPanel.setBackground(AppTheme.BG_MAIN);
 
@@ -76,7 +74,6 @@ public class MainWindow extends JFrame {
 
         rootPanel.add(scrollPane, BorderLayout.CENTER);
 
-        // EAST: Legenda (BoxLayout Y_AXIS dari CharacterType.values() + Strut + Glue)
         JPanel legendPanel = new JPanel();
         legendPanel.setLayout(new BoxLayout(legendPanel, BoxLayout.Y_AXIS));
         legendPanel.setBackground(AppTheme.BG_MAIN);
@@ -119,7 +116,6 @@ public class MainWindow extends JFrame {
         legendPanel.add(Box.createVerticalGlue());
         rootPanel.add(legendPanel, BorderLayout.EAST);
 
-        // SOUTH: Bar Status (Teks di kiri, "v0.5" di kanan)
         JPanel statusBarPanel = new JPanel(new BorderLayout());
         statusBarPanel.setBackground(AppTheme.BG_MAIN);
         statusBarPanel.setBorder(BorderFactory.createCompoundBorder(
@@ -187,14 +183,14 @@ public class MainWindow extends JFrame {
         card.setBackground(AppTheme.BG_MAIN);
         card.setBorder(AppTheme.borderFor(c.getType()));
 
-        String badge = (c.getLevel() >= AppTheme.HIGH_LEVEL_THRESHOLD) ? " ★" : "";
+        String badge = (c.getLevel() >= AppTheme.HIGH_LEVEL_THRESHOLD) ? " *" : "";
         JLabel nameLabel = new JLabel("#" + c.getId() + " " + c.getName() + badge);
         nameLabel.setFont(AppTheme.FONT_BODY);
         nameLabel.setForeground(c.getLevel() >= AppTheme.HIGH_LEVEL_THRESHOLD
                 ? AppTheme.GOLD
                 : AppTheme.TEXT_LIGHT);
 
-        JLabel roleLabel = new JLabel(c.getType().name() + " · Lv." + c.getLevel());
+        JLabel roleLabel = new JLabel(c.getType().name() + " - Lv." + c.getLevel());
         roleLabel.setFont(AppTheme.FONT_MONO);
         roleLabel.setForeground(AppTheme.colorFor(c.getType()));
 

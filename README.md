@@ -1,5 +1,26 @@
 ## TP12 — Layout, UI Responsif & Analisis MVC (Sprint #5)
 
+# Character Manager (`v0.5`)
+
+Aplikasi desktop Java Swing berbasis **MVC** untuk mengelola dan menampilkan daftar karakter RPG beserta statistik, legenda peran, dan status bar versi.
+
+## Struktur Proyek
+
+```text
+src/
+└── com/
+    └── unpri/
+        └── charactermanager/
+            ├── Main.java
+            ├── model/
+            │   ├── Character.java
+            │   ├── CharacterManager.java
+            │   └── CharacterType.java
+            └── view/
+                ├── AppTheme.java
+                ├── CharacterFormPanel.java
+                └── MainWindow.java
+
 ### Wireframe Tata Letak (`MainWindow v0.5`)
 
 +-----------------------------------------------------------------------+
@@ -20,7 +41,7 @@
 | [SOUTH] Bar Status: Total Karakter: 8 | Layout Responsif Aktif   v0.5 |
 +-----------------------------------------------------------------------+
 
-### Dokumentasi Screenshot
+#### Dokumentasi Screenshot
 1. **Ukuran Awal (`pack()`):**
    ![Ukuran Awal](Screenshot 2026-11-16 214431.png)
 2. **Jendela Dilebarkan:**
@@ -37,9 +58,11 @@
 | **Jendela Dikecilkan** | Saat tinggi `CENTER` menyusut lebih kecil dari tinggi daftar kartu, `JScrollPane` akan menampilkan *scrollbar* vertikal. | Sesuai prediksi: *scrollbar* vertikal muncul pada panel daftar karakter dan seluruh kartu tetap dapat digulir. |
 
 ### Struktur Panel Bersarang
+
 Aplikasi menggunakan `rootPanel` berlayout `BorderLayout` sebagai wadah utama dengan empat wilayah aktif: `NORTH`, `CENTER`, `EAST`, dan `SOUTH`. Bagian `NORTH` menggabungkan header dan panel statistik (`GridLayout 2x2`), sedangkan bagian `CENTER` menempatkan grid kartu dua kolom di posisi `NORTH` panel pembungkus di dalam `JScrollPane`. Wilayah `EAST` menyusun legenda peran secara vertikal menggunakan `BoxLayout` (`Y_AXIS`) dengan *strut* dan *glue*, sementara wilayah `SOUTH` memakai `BorderLayout` untuk menempatkan teks status di kiri dan `"v0.5"` di kanan[cite: 5].
 
 ### Alasan Panel Tambahan & Layout yang Ditolak
+
 Panel tambahan yang dipilih adalah **panel statistik ringkas** menggunakan **`GridLayout(2, 2)`** di bawah header karena keempat informasi ringkasan (`Total Karakter`, `Level >= 5`, `Total HP`, dan `Total ATK`) memiliki porsi yang setara sehingga tampak rapi dalam kotak 2x2[cite: 5]. Saya menolak **`FlowLayout`** untuk panel ini karena komponennya cenderung berpindah baris secara tidak konsisten saat lebar jendela berubah.
 
 ### Link Analisis Bagian D (Google Docs)

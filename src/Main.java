@@ -16,7 +16,6 @@ public class Main {
 
         CharacterManager manager = new CharacterManager();
 
-        // Minimal 8 karakter dengan variasi level dan role (WARRIOR, MAGE, ARCHER, HEALER)
         manager.addCharacter(new Character("Arthur", CharacterType.WARRIOR, 6));
         manager.addCharacter(new Character("Lyra", CharacterType.MAGE, 5));
         manager.addCharacter(new Character("Robin", CharacterType.ARCHER, 3));
