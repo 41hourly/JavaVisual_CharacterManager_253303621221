@@ -6,9 +6,15 @@ import java.util.List;
 public class Main {
 
     public static void main(String[] args) {
+        CharacterManager emptyManager = new CharacterManager();
+        System.out.println("=== 0. Uji Manager Kosong ===");
+        System.out.println("Total karakter (kosong): " + emptyManager.getTotalCharacters());
+        System.out.println("Rata-rata level (kosong): " + emptyManager.getAverageLevel());
+        System.out.println("Karakter terkuat (kosong): " + emptyManager.findStrongest());
+
         CharacterManager manager = new CharacterManager();
 
-        System.out.println("=== 1. Menambah Karakter Baru ===");
+        System.out.println("\n=== 1. Menambah Karakter Baru ===");
         Character c1 = new Character("Arthur", CharacterType.WARRIOR, 1);
         Character c2 = new Character("Lyra", CharacterType.MAGE, 3);
         Character c3 = new Character("Robin", CharacterType.ARCHER, 2);
@@ -31,6 +37,13 @@ public class Main {
             System.out.println("Hasil cari nama 'arthur': " + c);
         }
 
+        System.out.println("\n=== 3b. Mencari Karakter Berdasarkan Tipe ===");
+        List<Character> mages = manager.findByType(CharacterType.MAGE);
+        System.out.println("Jumlah MAGE: " + mages.size());
+        for (Character c : mages) {
+            System.out.println("Hasil cari tipe MAGE: " + c);
+        }
+
         System.out.println("\n=== 4. Update Level dan Mana ===");
         boolean levelUpdated = manager.setCharacterLevel(1, 5);
         boolean manaUpdated = manager.setCharacterMana(2, 120);
@@ -39,7 +52,12 @@ public class Main {
         System.out.println("Status terbaru Arthur: " + manager.findById(1));
         System.out.println("Status terbaru Lyra: " + manager.findById(2));
 
-        System.out.println("\n=== 5. Menguji Validasi Error (Level & Mana) ===");
+        System.out.println("\n=== 4b. Statistik Total, Rata-rata Level & Terkuat ===");
+        System.out.println("Total karakter: " + manager.getTotalCharacters());
+        System.out.println("Rata-rata level: " + manager.getAverageLevel());
+        System.out.println("Karakter terkuat: " + manager.findStrongest());
+
+        System.out.println("\n=== 5. Menguji Validasi Error (Level, Mana, & Duplikat) ===");
         try {
             manager.setCharacterLevel(1, 0);
         } catch (IllegalArgumentException e) {
@@ -50,6 +68,12 @@ public class Main {
             manager.setCharacterMana(2, -10);
         } catch (IllegalArgumentException e) {
             System.out.println("Tertangkap error mana valid: " + e.getMessage());
+        }
+
+        try {
+            manager.addCharacter(new Character("arthur", CharacterType.WARRIOR, 1));
+        } catch (IllegalArgumentException e) {
+            System.out.println("Tertangkap error duplikat nama valid: " + e.getMessage());
         }
 
         System.out.println("\n=== 6. Menghapus Karakter (ID 3) ===");

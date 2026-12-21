@@ -1,27 +1,28 @@
 package com.unpri.charactermanager.model;
 
+import java.util.Objects;
+
 public class Character {
-    
+
     private int id;
     private String name;
     private CharacterType type;
     private int level;
     private int hitPoints;
     private int attackPower;
-    private int mana; // Atribut private baru 
+    private int mana;
 
-    // Constructor 1
-    public Character(String name, CharacterType type, int level)  {
+    public Character(String name, CharacterType type, int level) {
         this.name = name;
         this.type = type;
         this.level = level;
         this.hitPoints = calculateBaseHP();
         this.attackPower = calculateBaseAttack();
-        this.mana = 50; // Nilai default mana awal 
+        this.mana = 50;
     }
 
-    // Constructor 2
-    public Character(int id, String name, CharacterType type, int level, int hitPoints, int attackPower, int mana)  {
+    public Character(int id, String name, CharacterType type, int level,
+                     int hitPoints, int attackPower, int mana) {
         this.id = id;
         this.name = name;
         this.type = type;
@@ -31,22 +32,21 @@ public class Character {
         this.mana = mana;
     }
 
-    private int calculateBaseHP()  {
+    private int calculateBaseHP() {
         return 100 + (level * 10);
     }
 
-    private int calculateBaseAttack()  {
+    private int calculateBaseAttack() {
         return 10 + (level * 5);
     }
 
-    // Getter dan Setter
-    public int getId()  { return id; }
-    public String getName()  { return name; }
-    public CharacterType getType()  { return type; }
-    public int getLevel()  { return level; }
-    public int getHitPoints()  { return hitPoints; }
-    public int getAttackPower()  { return attackPower; }
-    public int getMana() { return mana; } // Getter mana baru
+    public int getId() { return id; }
+    public String getName() { return name; }
+    public CharacterType getType() { return type; }
+    public int getLevel() { return level; }
+    public int getHitPoints() { return hitPoints; }
+    public int getAttackPower() { return attackPower; }
+    public int getMana() { return mana; }
 
     public void setId(int id) {
         this.id = id;
@@ -61,7 +61,6 @@ public class Character {
         this.attackPower = calculateBaseAttack();
     }
 
-    // Setter mana dengan validasi IllegalArgumentException jika negatif
     public void setMana(int mana) {
         if (mana < 0) {
             throw new IllegalArgumentException("Mana tidak boleh bernilai negatif!");
@@ -69,12 +68,32 @@ public class Character {
         this.mana = mana;
     }
 
-    // Method baru isAlive()
     public boolean isAlive() {
         return this.hitPoints > 0;
     }
 
-    @Override 
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof Character)) return false;
+        Character other = (Character) o;
+        if (this.id != 0 && other.id != 0) {
+            return this.id == other.id;
+        }
+        return this.level == other.level
+                && Objects.equals(this.name, other.name)
+                && this.type == other.type;
+    }
+
+    @Override
+    public int hashCode() {
+        if (this.id != 0) {
+            return Objects.hash(id);
+        }
+        return Objects.hash(name, type, level);
+    }
+
+    @Override
     public String toString() {
         return "Character{id=" + id +
                ", name='" + name + '\'' +
@@ -82,6 +101,6 @@ public class Character {
                ", level=" + level +
                ", hp=" + hitPoints +
                ", atk=" + attackPower +
-               ", mana=" + mana + '}'; // Ditambahkan informasi mana
+               ", mana=" + mana + '}';
     }
 }
