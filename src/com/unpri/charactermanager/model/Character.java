@@ -34,6 +34,18 @@ public class Character {
         this.mana = mana;
     }
 
+    public Character(String name, CharacterType type, int level) {
+        this(
+            0,
+            name,
+            type,
+            level,
+            100 + (level * 10),
+            10 + (level * 5),
+            50
+        );
+    }
+
     public int getId() { return id; }
     public String getName() { return name; }
     public CharacterType getType() { return type; }
@@ -41,4 +53,21 @@ public class Character {
     public int getHitPoints() { return hitPoints; }
     public int getAttackPower() { return attackPower; }
     public int getMana() { return mana; }
+
+    public boolean isAlive() {
+        return hitPoints > 0;
+    }
+
+    @Override
+    public String toString() {
+        return "Character{" +
+                "id=" + id +
+                ", name='" + name + '\'' +
+                ", type=" + type +
+                ", level=" + level +
+                ", hp=" + hitPoints +
+                ", atk=" + attackPower +
+                ", mana=" + mana +
+                '}';
+    }
 }
