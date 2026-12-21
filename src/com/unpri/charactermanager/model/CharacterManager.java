@@ -1,7 +1,6 @@
 package com.unpri.charactermanager.model;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
 /**
@@ -9,6 +8,7 @@ import java.util.List;
  * pembaruan atribut, penghapusan, dan statistik dasar.
  */
 public class CharacterManager {
+
     public static final int MAX_ROSTER_SIZE = 20;
     private final List<Character> characters = new ArrayList<>();
     private int nextId = 1;
@@ -17,6 +17,9 @@ public class CharacterManager {
     public Character addCharacter(Character character) {
         if (character == null) {
             throw new IllegalArgumentException("Karakter tidak boleh null.");
+        }
+        if (characters.size() >= MAX_ROSTER_SIZE) {
+            throw new IllegalStateException("Kapasitas roster sudah mencapai batas maksimum (" + MAX_ROSTER_SIZE + ").");
         }
         if (character.getId() == 0) {
             character.setId(nextId++);
@@ -30,11 +33,11 @@ public class CharacterManager {
     // 2. Mencari karakter berdasarkan ID
     public Character findById(int id) {
         for (Character c : characters) {
-            if (c.getName().equalsIgnoreCase(target)) {
-                return true;
+            if (c.getId() == id) {
+                return c;
             }
         }
-        return false;
+        return null;
     }
 
     // 3. Mencari karakter berdasarkan nama (tidak sensitif huruf besar/kecil)
@@ -72,7 +75,8 @@ public class CharacterManager {
         if (target == null) {
             return false;
         }
-        characters.add(character);
+        target.setMana(newMana);
+        return true;
     }
 
     // 7. Menghapus karakter berdasarkan ID
@@ -84,12 +88,31 @@ public class CharacterManager {
         return characters.remove(target);
     }
 
-    // 8. Jumlah total karakter
+    // 8. Mengecek apakah nama karakter sudah terpakai (case-insensitive)
+    public boolean isNameTaken(String name) {
+        if (name == null || name.isBlank()) {
+            return false;
+        }
+        String target = name.trim();
+        for (Character c : characters) {
+            if (c.getName() != null && c.getName().equalsIgnoreCase(target)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // 9. Mengambil ID berikutnya untuk karakter baru
+    public int getNextId() {
+        return nextId;
+    }
+
+    // 10. Jumlah total karakter
     public int getTotalCharacters() {
         return characters.size();
     }
 
-    // 9. Rata-rata level seluruh karakter di manager
+    // 11. Rata-rata level seluruh karakter di manager
     public double getAverageLevel() {
         if (characters.isEmpty()) {
             return 0.0;
@@ -101,7 +124,7 @@ public class CharacterManager {
         return (double) totalLevel / characters.size();
     }
 
-    // 10. Menampilkan semua karakter ke konsol
+    // 12. Menampilkan semua karakter ke konsol
     public void printAllCharacters() {
         if (characters.isEmpty()) {
             System.out.println("Belum ada karakter yang terdaftar.");
