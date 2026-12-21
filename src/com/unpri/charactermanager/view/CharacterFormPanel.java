@@ -7,6 +7,7 @@ import com.unpri.charactermanager.model.CharacterType;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
+import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JSpinner;
@@ -111,7 +112,6 @@ public class CharacterFormPanel extends JPanel {
 
         add(bottomPanel, BorderLayout.SOUTH);
 
-        // Kompromi sementara Sprint #6: ActionListener minimal langsung memanggil handler
         addButton.addActionListener(e -> handleAddCharacter());
     }
 
@@ -122,27 +122,18 @@ public class CharacterFormPanel extends JPanel {
         return lbl;
     }
 
-    /**
-     * Validasi nama berurutan:
-     * 1. Kelengkapan -> 2. Panjang -> 3. Format -> 4. Keunikan.
-     * Hanya mengembalikan pesan error (null jika valid) tanpa menyentuh komponen UI.
-     */
     public String validateName(String rawName) {
         String trimmed = (rawName == null) ? "" : rawName.trim();
 
-        // 1. Kelengkapan
         if (trimmed.isEmpty()) {
             return "Nama tidak boleh kosong. Masukkan 2–20 karakter.";
         }
-        // 2. Panjang
         if (trimmed.length() < 2 || trimmed.length() > 20) {
             return "Panjang nama harus 2–20 karakter (saat ini " + trimmed.length() + " karakter).";
         }
-        // 3. Format (Aturan pilihan di View: hanya huruf, angka, dan spasi tunggal)
         if (!trimmed.matches("^[A-Za-z0-9]+( [A-Za-z0-9]+)*$")) {
             return "Format nama tidak valid: gunakan huruf/angka tanpa simbol atau spasi ganda.";
         }
-        // 4. Keunikan
         if (manager.isNameTaken(trimmed)) {
             return "Nama '" + trimmed + "' sudah terdaftar. Gunakan nama lain.";
         }
@@ -157,7 +148,6 @@ public class CharacterFormPanel extends JPanel {
     private void handleAddCharacter() {
         resetBorders();
 
-        // 1. Validasi nama di View
         String rawName = nameField.getText();
         String nameError = validateName(rawName);
         if (nameError != null) {
@@ -165,7 +155,6 @@ public class CharacterFormPanel extends JPanel {
             return;
         }
 
-        // 2. Baca spinner setelah commitEdit()
         try {
             levelSpinner.commitEdit();
         } catch (ParseException ex) {
@@ -177,12 +166,10 @@ public class CharacterFormPanel extends JPanel {
         CharacterType selectedRole = (CharacterType) roleCombo.getSelectedItem();
         int level = (Integer) levelSpinner.getValue();
 
-        // Hitung stat dasar proporsional level
         int hp = 100 + (level * 10);
         int atk = 15 + (level * 5);
         int mana = 50;
 
-        // 3. Validasi lapisan Model (menangkap IllegalArgumentException, termasuk MAGE > 60)
         try {
             Character newChar = new Character(
                     manager.getNextId(),
@@ -193,10 +180,8 @@ public class CharacterFormPanel extends JPanel {
                     atk,
                     mana
             );
-            // Kompromi sementara Sprint #6: pemanggilan manager langsung dari View
             manager.addCharacter(newChar);
 
-            // Reset form & beri umpan balik sukses
             nameField.setText("");
             levelSpinner.setValue(1);
             resetBorders();
@@ -208,17 +193,16 @@ public class CharacterFormPanel extends JPanel {
                 onCharacterAdded.run();
             }
         } catch (IllegalArgumentException ex) {
-            // Menampilkan pesan langsung dari Model tanpa menulis ulang aturan
-            if (ex.getMessage() != null && ex.getMessage().toLowerCase().contains("level")
-                    || (ex.getMessage() != null && ex.getMessage().toUpperCase().contains("MAGE"))) {
-                showError(ex.getMessage(), levelSpinner);
+            String msg = ex.getMessage() == null ? "" : ex.getMessage();
+            if (msg.toLowerCase().contains("level") || msg.toUpperCase().contains("MAGE")) {
+                showError(msg, levelSpinner);
             } else {
-                showError(ex.getMessage(), nameField);
+                showError(msg, nameField);
             }
         }
     }
 
-    private void showError(String message, javax.swing.JComponent targetField) {
+    private void showError(String message, JComponent targetField) {
         feedbackLabel.setForeground(AppTheme.ERROR_RED);
         feedbackLabel.setText("Error: " + message);
         targetField.setBorder(AppTheme.INPUT_BORDER_ERROR);
