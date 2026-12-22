@@ -34,7 +34,6 @@ public class MainWindow extends JFrame {
     public MainWindow(CharacterManager manager) {
         this.manager = manager;
         initComponents();
-        refreshView();
     }
 
     private void initComponents() {
@@ -126,13 +125,7 @@ public class MainWindow extends JFrame {
         legendPanel.add(Box.createVerticalGlue());
         rootPanel.add(legendPanel, BorderLayout.EAST);
 
-        // SOUTH: Form Tambah Karakter + Bar Status (Teks di kiri, rata-rata di tengah, "v0.5" di kanan)
-        JPanel southContainer = new JPanel(new BorderLayout(6, 6));
-        southContainer.setBackground(AppTheme.BG_MAIN);
-
-        CharacterFormPanel formPanel = new CharacterFormPanel(manager, this::refreshView);
-        southContainer.add(formPanel, BorderLayout.NORTH);
-
+        // SOUTH: Bar Status v0.6
         JPanel statusBarPanel = new JPanel(new BorderLayout());
         statusBarPanel.setBackground(AppTheme.BG_MAIN);
         statusBarPanel.setBorder(BorderFactory.createCompoundBorder(
@@ -163,23 +156,24 @@ public class MainWindow extends JFrame {
         setLocationRelativeTo(null);
     }
 
-    public void refreshView() {
-        List<Character> allCharacters = manager.getAllCharacters();
-
+    private void populateCards() {
         cardsGridPanel.removeAll();
         for (Character character : allCharacters) {
             cardsGridPanel.add(createCharacterCard(character));
         }
+    }
 
-        northContainer.remove(statsPanel);
-        statsPanel = buildStatsPanel();
-        northContainer.add(statsPanel, BorderLayout.CENTER);
+    public void refreshList() {
+        populateCards();
+        cardsGridPanel.revalidate();
+        cardsGridPanel.repaint();
 
-        statusLeftLabel.setText("Total Karakter: " + allCharacters.size() + " | Layout Responsif Aktif");
-        averageLabel.setText(String.format(Locale.US, "  Rata-rata Lv: %.1f", manager.getAverageLevel()));
+        statsContainer.removeAll();
+        statsContainer.add(buildStatsPanel(), BorderLayout.CENTER);
+        statsContainer.revalidate();
+        statsContainer.repaint();
 
-        rootPanel.revalidate();
-        rootPanel.repaint();
+        statusLeftLabel.setText("Total Karakter: " + manager.getAllCharacters().size() + " | Form Input Aktif");
     }
 
     private JPanel buildStatsPanel() {

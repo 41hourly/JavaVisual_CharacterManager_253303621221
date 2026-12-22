@@ -163,8 +163,17 @@ public class CharacterFormPanel extends JPanel {
         }
 
         String cleanName = rawName.trim();
-        CharacterType selectedRole = (CharacterType) roleCombo.getSelectedItem();
-        int level = (Integer) levelSpinner.getValue();
+        Object selectedObj = roleCombo.getSelectedItem();
+        if (!(selectedObj instanceof CharacterType selectedRole)) {
+            showError("Role karakter tidak valid.", roleCombo);
+            return;
+        }
+
+        Object levelObj = levelSpinner.getValue();
+        if (!(levelObj instanceof Integer level)) {
+            showError("Level harus berupa angka bulat antara 1 sampai 99.", levelSpinner);
+            return;
+        }
 
         int hp = 100 + (level * 10);
         int atk = 15 + (level * 5);
@@ -192,6 +201,8 @@ public class CharacterFormPanel extends JPanel {
             if (onCharacterAdded != null) {
                 onCharacterAdded.run();
             }
+        } catch (IllegalStateException ex) {
+            showError(ex.getMessage(), nameField);
         } catch (IllegalArgumentException ex) {
             String msg = ex.getMessage() == null ? "" : ex.getMessage();
             if (msg.toLowerCase().contains("level") || msg.toUpperCase().contains("MAGE")) {
