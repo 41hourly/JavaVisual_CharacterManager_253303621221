@@ -28,6 +28,8 @@ public class MainWindow extends JFrame {
     private JPanel rootPanel;
     private JPanel northContainer;
     private JPanel statsPanel;
+    private JPanel statsContainer;
+    private JPanel southContainer;
     private JPanel cardsGridPanel;
     private JLabel statusLeftLabel;
 
@@ -60,9 +62,12 @@ public class MainWindow extends JFrame {
         headerPanel.add(titleLabel, BorderLayout.CENTER);
 
         statsPanel = buildStatsPanel();
+        statsContainer = new JPanel(new BorderLayout());
+        statsContainer.setBackground(AppTheme.BG_MAIN);
+        statsContainer.add(statsPanel, BorderLayout.CENTER);
 
         northContainer.add(headerPanel, BorderLayout.NORTH);
-        northContainer.add(statsPanel, BorderLayout.CENTER);
+        northContainer.add(statsContainer, BorderLayout.CENTER);
         rootPanel.add(northContainer, BorderLayout.NORTH);
 
         // CENTER: Daftar Kartu Karakter di dalam JScrollPane
@@ -126,6 +131,9 @@ public class MainWindow extends JFrame {
         rootPanel.add(legendPanel, BorderLayout.EAST);
 
         // SOUTH: Bar Status v0.6
+        southContainer = new JPanel(new BorderLayout());
+        southContainer.setBackground(AppTheme.BG_MAIN);
+
         JPanel statusBarPanel = new JPanel(new BorderLayout());
         statusBarPanel.setBackground(AppTheme.BG_MAIN);
         statusBarPanel.setBorder(BorderFactory.createCompoundBorder(
@@ -152,18 +160,19 @@ public class MainWindow extends JFrame {
         rootPanel.add(southContainer, BorderLayout.SOUTH);
 
         setContentPane(rootPanel);
+        refreshView();
         pack();
         setLocationRelativeTo(null);
     }
 
     private void populateCards() {
         cardsGridPanel.removeAll();
-        for (Character character : allCharacters) {
+        for (Character character : manager.getAllCharacters()) {
             cardsGridPanel.add(createCharacterCard(character));
         }
     }
 
-    public void refreshList() {
+    public void refreshView() {
         populateCards();
         cardsGridPanel.revalidate();
         cardsGridPanel.repaint();
@@ -174,6 +183,21 @@ public class MainWindow extends JFrame {
         statsContainer.repaint();
 
         statusLeftLabel.setText("Total Karakter: " + manager.getAllCharacters().size() + " | Form Input Aktif");
+
+        List<Character> characters = manager.getAllCharacters();
+        if (characters.isEmpty()) {
+            averageLabel.setText("Rata-rata Level: 0");
+        } else {
+            double averageLevel = characters.stream()
+                    .mapToInt(Character::getLevel)
+                    .average()
+                    .orElse(0);
+            averageLabel.setText(String.format(Locale.ROOT, "Rata-rata Level: %.1f", averageLevel));
+        }
+    }
+
+    public void refreshList() {
+        refreshView();
     }
 
     private JPanel buildStatsPanel() {

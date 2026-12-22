@@ -1,6 +1,7 @@
 package com.unpri.charactermanager.model;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -37,11 +38,43 @@ public class CharacterManager {
         if (isNameTaken(character.getName())) {
             throw new IllegalArgumentException("Nama '" + character.getName() + "' sudah digunakan.");
         }
+        if (character.getType() == CharacterType.MAGE && character.getLevel() > MAX_MAGE_LEVEL) {
+            throw new IllegalArgumentException("Mage maksimal level " + MAX_MAGE_LEVEL + ".");
+        }
+        if (character.getId() == 0) {
+            character.setId(getNextId());
+        }
         characters.add(character);
     }
 
     public int getNextId() {
         return characters.size() + 1;
+    }
+
+    public List<Character> findByName(String name) {
+        List<Character> matches = new ArrayList<>();
+        if (name == null) {
+            return Collections.unmodifiableList(matches);
+        }
+        for (Character character : characters) {
+            if (character.getName().equalsIgnoreCase(name.trim())) {
+                matches.add(character);
+            }
+        }
+        return Collections.unmodifiableList(matches);
+    }
+
+    public void setCharacterLevel(int id, int level) {
+        for (Character character : characters) {
+            if (character.getId() == id) {
+                if (character.getType() == CharacterType.MAGE && level > MAX_MAGE_LEVEL) {
+                    throw new IllegalArgumentException("Mage maksimal level " + MAX_MAGE_LEVEL + ".");
+                }
+                character.setLevel(level);
+                return;
+            }
+        }
+        throw new IllegalArgumentException("Karakter dengan ID " + id + " tidak ditemukan.");
     }
 
     public List<Character> getAllCharacters() {
